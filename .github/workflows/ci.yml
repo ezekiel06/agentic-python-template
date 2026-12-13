@@ -58,9 +58,36 @@ jobs:
         with:
           fetch-depth: 0   # full history, so every commit gets scanned
           persist-credentials: false   # the action gets its token from GITHUB_TOKEN below; don't leave one on disk
-      - uses: gitleaks/gitleaks-action@v3
+      # Pull requests and normal pushes: the action scans just the new commits.
+      - name: gitleaks (pull requests and normal pushes)
+        if: ${{ !(github.event_name == 'push' && github.event.created) }}
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The push that creates main (normally a new repo's first push; also if
+      # main is ever deleted and pushed again). gitleaks-action v3
+      # scans "<first pushed commit>^..<last pushed commit>", and a repo's first
+      # commit has no parent, so git errors and nothing gets scanned. The action
+      # has no setting to change that range, so this step runs the gitleaks
+      # program itself over the whole history instead. Same gitleaks version as
+      # the action's default; the download is checked against its SHA-256 hash
+      # (from the release's gitleaks_8.24.3_checksums.txt) before it is run.
+      # Unlike the action, this step writes no job-summary table and uploads no
+      # results file; a found secret is shown (redacted) in the step log.
+      - name: gitleaks (first push, whole history)
+        if: ${{ github.event_name == 'push' && github.event.created }}
+        env:
+          GITLEAKS_VERSION: 8.24.3
+          GITLEAKS_SHA256: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          # Exit code 2 = secret found, 1 = scan error; either fails the job.
+          ./gitleaks git --redact -v --exit-code=2 "$GITHUB_WORKSPACE"
 
   # Builds the Docker image, starts it with a data volume, and checks that
   # /health answers. Keep the job name "docker-build": it is a required check

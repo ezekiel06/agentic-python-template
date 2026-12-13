@@ -48,7 +48,10 @@ way of writing each command.
 | `helm-lint` | The chart passes `helm lint --strict` and renders with `helm template` |
 
 Actions are pinned to full commits (a tag can be moved, a commit can't), except in the
-`gitleaks` job, which uses version tags. Workflows get read-only access by default.
+`gitleaks` job, which uses version tags. On the push that creates main (normally a new repo's first push), that job
+downloads the gitleaks program directly (checked against a fixed SHA-256 hash) and scans the
+whole history, because the action can't scan a range that starts at the very first commit.
+Workflows get read-only access by default.
 
 ## Run it locally (Windows Command Prompt)
 
