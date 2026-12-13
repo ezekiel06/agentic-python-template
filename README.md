@@ -47,8 +47,8 @@ way of writing each command.
 | `docker-build` | The image builds, starts, and answers `/health` with `{"status":"ok"}` |
 | `helm-lint` | The chart passes `helm lint --strict` and renders with `helm template` |
 
-Actions are pinned to full commits (a tag can be moved, a commit can't), except in the
-`gitleaks` job, which uses version tags. On the push that creates main (normally a new repo's first push), that job
+Actions are pinned to full commits (a tag can be moved, a commit can't). On the push that
+creates main (normally a new repo's first push), the `gitleaks` job
 downloads the gitleaks program directly (checked against a fixed SHA-256 hash) and scans the
 whole history, because the action can't scan a range that starts at the very first commit.
 Workflows get read-only access by default.
