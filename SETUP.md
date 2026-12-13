@@ -21,7 +21,8 @@ Repo **Settings → Rules → Rulesets → New ruleset → New branch ruleset**.
 - [ ] Target branches: **Add target → Include default branch**.
 - [ ] **Restrict deletions**: on.
 - [ ] **Block force pushes**: on.
-- [ ] **Require a pull request before merging**: on.
+- [ ] **Require a pull request before merging**: on. Set required approvals to 0; GitHub
+      doesn't let you approve your own pull request, so 1 would lock a solo developer out.
 - [ ] **Require status checks to pass**: on. Click **Add checks** and add these five. If a
       check isn't offered in the search box, it hasn't run yet: open one pull request first so
       CI runs, then come back.
@@ -42,7 +43,10 @@ request. Free for public repos; private repos need GitHub Code Security.
 
 - [ ] Repo **Settings → Advanced Security** (older layout: **Code security**).
 - [ ] Under **Code scanning → CodeQL analysis**, click **Set up → Default**, then **Enable CodeQL**.
-- [ ] Optional: add the `CodeQL` check to the ruleset's required checks (step 2) once it has run.
+- [ ] CodeQL is not added under status checks. After it has run once, edit the `main` ruleset
+      (**Settings → Rules → Rulesets → main**), tick **Require code scanning results** under
+      **Security & Quality**, keep `CodeQL` with **Security alerts: High or higher** and
+      **Alerts: Errors**, and click **Save changes**.
 
 ## 4. Local secret scan before each commit
 
