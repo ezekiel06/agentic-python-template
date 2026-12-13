@@ -1,0 +1,102 @@
+# Runs on every pull request and every push to main.
+# A failing job marks the PR red. Only jobs listed as required checks in the
+# GitHub ruleset actually block a merge.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only by default. Only the gitleaks job gets more (see below).
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned to full commits (same as the pip-audit job): a tag can be moved, a commit can't.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false   # tests need no git access; don't leave a token on disk
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: pip install -r requirements-dev.txt
+      # Headless Chromium plus the Linux libraries it needs, for tests/test_browser.py.
+      - run: python -m playwright install --with-deps chromium
+      - run: pytest
+
+  # Checks requirements.txt and requirements-dev.txt (and everything they pull
+  # in) against the PyPI vulnerability database. Fails the build on any known
+  # vulnerability. Keep the job name "pip-audit": it is a required check in
+  # the GitHub ruleset. weekly-audit.yml runs the same scan on a schedule.
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false   # the audit needs no git access; don't leave a token on disk
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'   # same Python as the tests job
+      # requirements-dev.txt already includes requirements.txt; both are listed
+      # on purpose so the list reads plainly.
+      # Pinned to the full commit of release v1.1.0: a tag can be moved, a commit can't.
+      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266 # v1.1.0
+        with:
+          inputs: requirements.txt requirements-dev.txt
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write   # lets gitleaks comment on a PR if it finds a secret
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # full history, so every commit gets scanned
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Builds the Docker image, starts it with a data volume, and checks that
+  # /health answers. Keep the job name "docker-build": it is a required check
+  # in the GitHub ruleset.
+  docker-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false   # the build needs no git access; don't leave a token on disk
+      - run: docker build -t app:ci .
+      - run: docker run -d --name app -p 127.0.0.1:8000:8000 -v app-data:/data app:ci
+      # Wait up to 30 seconds for the app to start, then require {"status":"ok"}.
+      - run: |
+          for i in $(seq 30); do
+            if curl -fsS http://127.0.0.1:8000/health | grep -q '"status":"ok"'; then
+              echo "health check passed"; exit 0
+            fi
+            sleep 1
+          done
+          echo "health check failed"; docker logs app; exit 1
+
+  # Checks the Helm chart in chart/ for mistakes (helm lint) and renders it
+  # into plain Kubernetes files (helm template), which fails on any template
+  # error. Nothing is deployed. Keep the job name "helm-lint": it is a
+  # required check in the GitHub ruleset.
+  helm-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false   # linting needs no git access; don't leave a token on disk
+      # Pinned to the full commit of release v5.1.0: a tag can be moved, a commit can't.
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.3   # exact Helm release, so a new Helm can't change the result
+      - run: helm lint --strict chart
+      - run: helm template ci chart

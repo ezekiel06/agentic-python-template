@@ -1,0 +1,16 @@
+# The settings most projects change. Everything else is fixed in templates/
+# on purpose: non-root user, local image only, internal-only service.
+
+# Name used for the Deployment, Service, PVC and their labels.
+name: myapp
+
+# Image already imported into the cluster by hand (e.g. "k3s ctr images import").
+# The chart never downloads it from a registry (imagePullPolicy: Never).
+image: myapp:local
+
+# Port the app listens on inside the container. Must match the Dockerfile's
+# EXPOSE and uvicorn --port; change them together.
+port: 8000
+
+# Disk for /data, from the cluster's default storage class.
+storageSize: 1Gi

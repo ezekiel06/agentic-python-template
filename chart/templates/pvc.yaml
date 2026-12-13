@@ -1,0 +1,18 @@
+# Disk space for /data, so files there survive restarts and new images.
+# No storageClassName: the cluster's default storage is used (local-path on k3s).
+# "keep" means removing the chart leaves this disk (and its data) in place, so
+# data isn't erased by accident. Delete the PVC by hand only to wipe the data.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.name }}-data
+  labels:
+    app: {{ .Values.name }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.storageSize }}

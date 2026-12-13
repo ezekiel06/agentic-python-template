@@ -1,0 +1,17 @@
+# A stable name and address for the app inside the cluster.
+# ClusterIP means it is not opened to the network. Reach it from your PC with
+# "kubectl port-forward", which listens on localhost only (see README.md).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    app: {{ .Values.name }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .Values.name }}
+  ports:
+    - name: http
+      port: {{ .Values.port }}
+      targetPort: http
