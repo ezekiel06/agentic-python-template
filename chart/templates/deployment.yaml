@@ -23,14 +23,13 @@ spec:
       # The app needs no access to the Kubernetes API.
       automountServiceAccountToken: false
       # Same ordinary user the Dockerfile creates (uid/gid 10001), never root.
-      # fsGroup makes the mounted /data disk writable by that group.
+      # k3s's default storage (local-path) creates /data open to any user, so
+      # this user can write there; fsGroup only matters with other storage.
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
         fsGroup: 10001
-        seccompProfile:
-          type: RuntimeDefault
       containers:
         - name: {{ .Values.name }}
           image: {{ .Values.image | quote }}
@@ -43,14 +42,6 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: http
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: http
           volumeMounts:
             - name: data
               mountPath: /data

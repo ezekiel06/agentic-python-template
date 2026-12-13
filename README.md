@@ -25,7 +25,7 @@ tests, a non-root Docker image and a Helm chart. The app itself is a placeholder
 | `SPEC.md` | Fill-in spec: features, out of scope, stack, security rules, definition of done, decisions |
 | `CLAUDE.md` | Rules every agent follows (workflow, security, working style) |
 | `.claude/agents/` | `test-writer` (writes and runs tests), `code-reviewer` and `security-reviewer` (read-only reviewers) |
-| `.claude/hooks/` | `guard_bash.py` blocks push, merge, GitHub-settings changes, `rm -rf`, deploys (`kubectl`, `helm`, `docker push`) and `.env`; `guard_files.py` blocks writing `.env`, `*.pem`, `*.key` |
+| `.claude/hooks/` | `guard_bash.py` blocks push, merge, GitHub-settings changes, `rm -rf`, deploys (`kubectl`, `helm`, `docker push`) and `.env`; `guard_files.py` blocks writing `.env`, `.env.*` (except `.env.example`), `*.pem`, `*.key` |
 | `.pre-commit-config.yaml` | gitleaks secret scan before every commit |
 | `app/` | Minimal FastAPI app: `/health` and one Jinja2 page |
 | `tests/` | One pytest test (`/health`) and one Playwright browser test (the page loads) |
@@ -81,5 +81,7 @@ The chart never downloads the image, so build it and import it into the cluster 
 
 Then open http://localhost:8080. After a code change, rebuild and re-import the image, then
 `kubectl rollout restart deployment/myapp`. Name, image, port and disk size are in
-[`chart/values.yaml`](chart/values.yaml). Removing the chart keeps the `/data` disk (PVC) so
-data isn't lost by accident.
+[`chart/values.yaml`](chart/values.yaml).
+
+**Warning:** removing the chart (`helm uninstall`) also deletes the `/data` disk (PVC) and
+everything on it.

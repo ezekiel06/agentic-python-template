@@ -7,7 +7,9 @@ from fastapi.templating import Jinja2Templates
 
 BASE = Path(__file__).parent
 
-app = FastAPI(title="myapp")
+# The automatic API pages (/docs, /redoc, /openapi.json) are off: they list every
+# endpoint to anyone who can reach the app. Turn them on only if SPEC.md asks.
+app = FastAPI(title="myapp", docs_url=None, redoc_url=None, openapi_url=None)
 templates = Jinja2Templates(directory=BASE / "templates")
 
 

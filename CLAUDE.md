@@ -25,13 +25,3 @@ Read SPEC.md first. It is the source of truth. If a request conflicts with SPEC.
 
 ## Stack
 Python, FastAPI, Jinja2 templates, pytest + Playwright, Docker, Helm chart for Kubernetes (k3s or similar).
-
-## Where things are
-| Path | What it is |
-|---|---|
-| `app/main.py` | The FastAPI app: `/health` and the home page |
-| `app/templates/` | Jinja2 page templates |
-| `tests/` | pytest tests; `test_browser.py` drives headless Chromium |
-| `chart/` | Helm chart; name, image, port and storage size are in `chart/values.yaml` |
-| `.github/workflows/` | CI (`ci.yml`) and the weekly dependency scan |
-| `.claude/` | Agents, and hooks that block risky commands |

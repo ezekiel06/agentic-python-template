@@ -11,6 +11,7 @@ Tick each box as you go.
 - [ ] `app/templates/index.html`: `<title>` and `<h1>`
 - [ ] `Dockerfile`: the build/run example comments at the top
 - [ ] `SPEC.md`: fill in every `<...>`
+- [ ] `README.md`: rewrite it for your project, and rename `myapp` in its commands
 
 ## 2. Ruleset: protect `main`
 
@@ -56,9 +57,3 @@ From then on gitleaks checks every commit on your PC before it is made.
 - [ ] `.claude/settings.json` runs the hooks with `py` (the Windows Python launcher). On
       macOS or Linux change both commands to `python3`, otherwise the hooks fail to start
       and don't block anything.
-
-## 6. Weekly dependency scan
-
-- [ ] Nothing to do: `weekly-audit.yml` starts running every Monday once it is on `main`.
-      In a public repo GitHub pauses scheduled workflows after 60 days with no activity;
-      re-enable it on the **Actions** tab if that happens.
