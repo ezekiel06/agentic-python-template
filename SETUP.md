@@ -18,6 +18,7 @@ Tick each box as you go.
 Repo **Settings → Rules → Rulesets → New ruleset → New branch ruleset**.
 
 - [ ] Ruleset name: `main`. Enforcement status: **Active**.
+- [ ] **Bypass list**: leave it empty, so nobody (including you) can skip these rules.
 - [ ] Target branches: **Add target → Include default branch**.
 - [ ] **Restrict deletions**: on.
 - [ ] **Block force pushes**: on.
@@ -43,7 +44,8 @@ request. Free for public repos; private repos need GitHub Code Security.
 
 - [ ] Repo **Settings → Advanced Security** (older layout: **Code security**).
 - [ ] Under **Code scanning → CodeQL analysis**, click **Set up → Default**, then **Enable CodeQL**.
-- [ ] CodeQL is not added under status checks. After it has run once, edit the `main` ruleset
+- [ ] CodeQL is not added under status checks. It has run once when the repo's **Actions** tab
+      shows a finished **CodeQL** run. After that, edit the `main` ruleset
       (**Settings → Rules → Rulesets → main**), tick **Require code scanning results** under
       **Security & Quality**, keep `CodeQL` with **Security alerts: High or higher** and
       **Alerts: Errors**, and click **Save changes**.
