@@ -77,10 +77,12 @@ From then on gitleaks checks every commit on your PC before it is made.
 block writing those files, and cover searching (Grep, Glob) on a best-effort basis.
 
 This is a strong guardrail, not a wall. The shell hook (`guard_bash.py`, run for both the Bash
-and the PowerShell tool) only blocks commands that name `.env` directly; a shell command can
-still find a way to read it (for example with a wildcard, `.en?`). Shell commands that name
-`*.pem` or `*.key` files are not blocked, because that would also block harmless commands
-such as listing them. The delete rule blocks `rm -rf`, `Remove-Item -Recurse -Force` and
+and the PowerShell tool) only blocks commands that name `.env` directly; a shell command may
+still find a way to read it (for example with a wildcard, `.en?`, which is untested). For `*.pem` and `*.key`
+files, direct reads with PowerShell `Get-Content` and Bash `cat` were tested and are refused
+by Claude Code (`Get-Content README.md` still works). Scripts or programs that open the file
+themselves are not covered by Read deny rules, and other shell read commands are untested.
+The delete rule blocks `rm -rf`, `Remove-Item -Recurse -Force` and
 `rd /s`; it does not catch every way to delete a folder (for example piping a file list into
 `Remove-Item`). The real protection is keeping real secrets out of the repo folder.
 
