@@ -63,27 +63,33 @@ From then on gitleaks checks every commit on your PC before it is made.
 
 ## 5. Claude Code hooks need `py`
 
-- [ ] `.claude/settings.json` runs the hooks with `py` (the Windows Python launcher). On
-      macOS or Linux change both commands to `python3`, otherwise the hooks fail to start
-      and don't block anything. (That includes the rule that keeps `doc-keeper` to Markdown docs.)
+- [ ] `.claude/settings.json` runs the hooks with `py` (the Windows Python launcher). The shell
+      hook runs for both the Bash and the PowerShell tool, so the same commands are blocked in
+      either. On macOS or Linux change both commands to `python3`, otherwise the hooks fail to
+      start and don't block anything. (That includes the rule that keeps `doc-keeper` to Markdown docs.)
 
-## 6. Agents can't read `.env` files
+## 6. Agents can't read secrets files
 
-`.claude/settings.json` has `permissions.deny` rules: `Read(.env)`, `Read(.env.*)` and,
-after them, `Read(!.env.example)`. Agents can't open `.env` or `.env.<anything>` in any
-folder of the project; `.env.example` (fake values only) stays readable. Read rules also
+`.claude/settings.json` has `permissions.deny` rules: `Read(.env)`, `Read(.env.*)`,
+`Read(*.pem)`, `Read(*.key)` and, last, `Read(!.env.example)`. Agents can't open `.env`,
+`.env.<anything>`, or private key files (`*.pem`, `*.key`) in any folder of the project;
+`.env.example` (fake values only) stays readable. Read rules also
 block writing those files, and cover searching (Grep, Glob) on a best-effort basis.
 
-This is a strong guardrail, not a wall. The Bash hook only blocks shell commands that name
-`.env` directly; a shell command can still find a way to read it, and the hook does not watch
-the separate PowerShell tool. The real protection is keeping real secrets out of the repo folder.
+This is a strong guardrail, not a wall. The shell hook (`guard_bash.py`, run for both the Bash
+and the PowerShell tool) only blocks commands that name `.env` directly; a shell command can
+still find a way to read it (for example with a wildcard, `.en?`). Shell commands that name
+`*.pem` or `*.key` files are not blocked, because that would also block harmless commands
+such as listing them. The delete rule blocks `rm -rf`, `Remove-Item -Recurse -Force` and
+`rd /s`; it does not catch every way to delete a folder (for example piping a file list into
+`Remove-Item`). The real protection is keeping real secrets out of the repo folder.
 
 - [ ] Nothing to switch on: deny rules work as soon as Claude Code starts in the repo folder.
-- [ ] Keep `Read(!.env.example)` **after** the two other rules and in the same file. Claude Code
+- [ ] Keep `Read(!.env.example)` **after** the other rules and in the same file. Claude Code
       only carves an exception out of deny rules listed before it. An `allow` rule can't make
       an exception to a deny rule, so don't add one.
-- [ ] To check it: ask Claude to read `.env`. It should reply that the file is denied by your
-      permission settings, even if the file doesn't exist.
+- [ ] To check it: ask Claude to read `.env` (or `server.pem`). It should reply that the file
+      is denied by your permission settings, even if the file doesn't exist.
 
 ## 7. Docs: doc-keeper and `/docs-update`
 

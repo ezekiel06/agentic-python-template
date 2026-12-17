@@ -12,12 +12,36 @@ Format:
     - Fixed by: <what changed>
     - Evidence: <link to docs/reports/... or commit>
 
+## 2026-12-16: Shell guard could be dodged by case, `.exe`, quotes and backticks
+- What went wrong: rules were case-sensitive (`Git push`, `Get-Content .ENV` got through
+  in PowerShell); `git.exe push` and `& "git" push` got through; PowerShell backtick
+  escapes (``g`it push``) and line continuations got through (all MEDIUM).
+- Caught by: security-reviewer (backtick line break also by code-reviewer)
+- Fixed by: `guard_bash.py` ignores case, accepts `.exe` and quoted program names, and
+  removes backticks before checking; tests added.
+- Evidence: [2026-12-16 powershell-guard-key-deny report](reports/2026-12-16-powershell-guard-key-deny.md)
+
+## 2026-12-16: Shell guard missed other ways to delete, deploy and change GitHub
+- What went wrong (LOW): missed `rm -Rf`, `rm -r -f`, `rm --recursive --force`, cmd
+  `rd /s`; deploy options before the subcommand, `docker image push`, `--push`;
+  `gh secret`, `gh variable`, `gh repo delete`; `git -C "my repo" push`.
+- Caught by: security-reviewer and code-reviewer
+- Fixed by: `guard_bash.py` rules widened; tests added.
+- Evidence: [2026-12-16 powershell-guard-key-deny report](reports/2026-12-16-powershell-guard-key-deny.md)
+
+## 2026-12-16: Guard and settings tests had small gaps
+- What went wrong: stale test docstring, overlapping test, brittle first-match check,
+  SETUP line wrap; nothing checked that the `.env.example` carve-out stays last.
+- Caught by: code-reviewer
+- Fixed by: all fixed; carve-out-last check added.
+- Evidence: [2026-12-16 powershell-guard-key-deny report](reports/2026-12-16-powershell-guard-key-deny.md)
+
 ## 2026-12-16: SETUP said hooks block `.env` in all shell commands
 - What went wrong: SETUP said "the hooks block .env in shell commands", but the Bash hook
   does not watch the separate PowerShell tool (HIGH).
 - Caught by: security-reviewer
-- Fixed by: SETUP wording corrected. Extending the hook to PowerShell is still open
-  for the owner.
+- Fixed by: SETUP wording corrected. The hook was later extended to PowerShell
+  (built 2026-12-16, not merged: [report](reports/2026-12-16-powershell-guard-key-deny.md)).
 - Evidence: [2026-12-16 env-read-deny report](reports/2026-12-16-env-read-deny.md)
 
 ## 2026-12-16: SETUP over-claimed the Bash hook and Grep/Glob coverage

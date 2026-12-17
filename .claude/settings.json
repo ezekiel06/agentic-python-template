@@ -3,13 +3,15 @@
     "deny": [
       "Read(.env)",
       "Read(.env.*)",
+      "Read(*.pem)",
+      "Read(*.key)",
       "Read(!.env.example)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
