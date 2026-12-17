@@ -11,7 +11,10 @@ Tick each box as you go.
 - [ ] `app/templates/index.html`: `<title>` and `<h1>`
 - [ ] `Dockerfile`: the build/run example comments at the top
 - [ ] `SPEC.md`: fill in every `<...>`
-- [ ] `README.md`: rewrite it for your project, and rename `myapp` in its commands
+- [ ] `README.md`: rewrite it for your project, and rename `myapp` in its commands. Keep the
+      `## Status` section (heading and table header); `doc-keeper` updates it.
+- [ ] `CHANGELOG.md` and `docs/PIPELINE-EVIDENCE.md`: delete the template's entries, keep
+      the headings and the format notes
 
 ## 2. Ruleset: protect `main`
 
@@ -62,4 +65,18 @@ From then on gitleaks checks every commit on your PC before it is made.
 
 - [ ] `.claude/settings.json` runs the hooks with `py` (the Windows Python launcher). On
       macOS or Linux change both commands to `python3`, otherwise the hooks fail to start
-      and don't block anything.
+      and don't block anything. (That includes the rule that keeps `doc-keeper` to Markdown docs.)
+
+## 6. Docs: doc-keeper and `/docs-update`
+
+Nothing to switch on: it works once Claude Code is started in the repo folder and you have
+said yes when it asks whether to trust the folder.
+
+- [ ] Check the command is there: in Claude Code, type `/` and look for `docs-update`.
+- [ ] After each deploy or live test, type `/docs-update` and paste the results after it
+      (command output, what you saw, which PR was merged). `doc-keeper` saves them under
+      `docs/reports/` and updates the README status, `CHANGELOG.md` and
+      `docs/PIPELINE-EVIDENCE.md`.
+- [ ] Rule 5 in `CLAUDE.md` tells Claude to run `doc-keeper` at the end of every build. It is
+      a written rule, not a hook: if a build report doesn't list doc-keeper's changes, ask for
+      them. Read its list of changed files and anything it marked `UNVERIFIED` before you merge.
