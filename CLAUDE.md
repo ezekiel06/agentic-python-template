@@ -7,7 +7,8 @@ Read SPEC.md first. It is the source of truth. If a request conflicts with SPEC.
 2. Build: work on a branch, never on main.
 3. Test: every feature gets tests, including bad input. Run `pytest` before saying anything is done.
 4. Review: hand the change to the `security-reviewer` and `code-reviewer` agents before asking the owner to merge.
-5. Ship: the owner approves every merge and deploy. Agents never push to main, merge, or deploy on their own.
+5. Document: at the end of every build, after the reviewers (and after fixing what they found), hand the final build report — what changed, test output, review findings and fixes — to the `doc-keeper` agent. It updates the docs; don't edit README status, CHANGELOG.md or docs/ by hand instead.
+6. Ship: the owner approves every merge and deploy. Agents never push to main, merge, or deploy on their own.
 
 ## Security rules (non-negotiable)
 - Never put passwords, keys, or tokens in code or commit them. Use environment variables; document them in `.env.example` with fake values only (create that file when the first setting is added).
@@ -20,7 +21,7 @@ Read SPEC.md first. It is the source of truth. If a request conflicts with SPEC.
 ## Working style
 - Plain language in summaries. Define jargon on first use.
 - Don't guess. If something isn't in SPEC.md, ask.
-- Before changing a file the owner wrote, copy it into `backups/` (git-ignored).
+- Before changing a file the owner wrote, copy it into `backups/` (git-ignored). The doc-keeper agent is exempt for the docs it keeps: it can't write to `backups/`, and git keeps their history.
 - Say what was verified (tests run, scans run) and what was not.
 
 ## Stack
