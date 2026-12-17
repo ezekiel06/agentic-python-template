@@ -12,6 +12,30 @@ Format:
     - Fixed by: <what changed>
     - Evidence: <link to docs/reports/... or commit>
 
+## 2026-12-16: SETUP said hooks block `.env` in all shell commands
+- What went wrong: SETUP said "the hooks block .env in shell commands", but the Bash hook
+  does not watch the separate PowerShell tool (HIGH).
+- Caught by: security-reviewer
+- Fixed by: SETUP wording corrected. Extending the hook to PowerShell is still open
+  for the owner.
+- Evidence: [2026-12-16 env-read-deny report](reports/2026-12-16-env-read-deny.md)
+
+## 2026-12-16: SETUP over-claimed the Bash hook and Grep/Glob coverage
+- What went wrong: the Bash hook only catches commands that name `.env` directly
+  (`cat .en?` gets past) (MEDIUM); Grep/Glob coverage is best-effort (LOW).
+  SETUP did not say so.
+- Caught by: security-reviewer
+- Fixed by: SETUP now says the hook is a guardrail, not a wall, and Grep/Glob
+  coverage is best-effort. Tests added for the Bash hook's `.env` rule, which had none.
+- Evidence: [2026-12-16 env-read-deny report](reports/2026-12-16-env-read-deny.md)
+
+## 2026-12-16: Settings test was brittle and missed a gap
+- What went wrong: the hook matcher test was brittle; nothing checked that the deny
+  rules weren't moved to `settings.local.json`.
+- Caught by: code-reviewer
+- Fixed by: test checks each tool name; check added that rules stay in `settings.json`.
+- Evidence: [2026-12-16 env-read-deny report](reports/2026-12-16-env-read-deny.md)
+
 ## 2026-12-16: Windows trailing dot or space slipped past the file guard
 - What went wrong: names like `docs/x.md.` were allowed, because Windows path resolving
   strips the trailing dot or space before the check.

@@ -17,6 +17,7 @@ it was claimed but no report or test output showed it.
 |---|---|---|---|---|
 | `/health` and the placeholder page | built 2026-12-16 | not deployed | not verified | `pytest` 69 passed, 2 skipped, 2026-12-16: [report](docs/reports/2026-12-16-doc-keeper.md) |
 | `doc-keeper` agent, file guard hook, `/docs-update` | built 2026-12-16 (branch `feature/doc-keeper`, not merged) | not deployed | hook blocked doc-keeper from `app/` and `docs/CLAUDE.md` in a live run 2026-12-16; `/docs-update` UNVERIFIED (not run live) | [report](docs/reports/2026-12-16-doc-keeper.md) |
+| `.env` read-deny rules | built 2026-12-16 (branch `feature/doc-keeper`, not merged) | not deployed | verified 2026-12-16: main session and a subagent were denied reading `.env`, `app/.env.local`, `docs/.env.production`; `.env.example` not denied. Checked only with files that don't exist. | `pytest` 81 passed, 2 skipped, 2026-12-16: [report](docs/reports/2026-12-16-env-read-deny.md) |
 
 History: [CHANGELOG.md](CHANGELOG.md) (merged pull requests),
 [docs/reports/](docs/reports/) (saved build and test reports),
@@ -72,7 +73,8 @@ which agent is calling). `/docs-update` is a project skill in `.claude/skills/do
 | `CHANGELOG.md`, `docs/` | Merged pull requests, saved reports, and mistakes the pipeline caught (kept by `doc-keeper`) |
 | `.pre-commit-config.yaml` | gitleaks secret scan before every commit |
 | `app/` | Minimal FastAPI app: `/health` and one Jinja2 page |
-| `tests/` | pytest tests for `/health` and the file guard hook, and one Playwright browser test (the page loads) |
+| `.claude/settings.json` | Wires the hooks, and denies agents reading `.env` / `.env.*` anywhere in the project (`.env.example` stays readable) |
+| `tests/` | pytest tests for `/health`, both guard hooks and the `.env` deny rules, and one Playwright browser test (the page loads) |
 | `Dockerfile` | Pinned base image, runs as a non-root user, `/data` for files that must persist |
 | `chart/` | Helm chart: non-root, local image only, a PVC for `/data`, internal-only (ClusterIP) service |
 | `.github/workflows/ci.yml` | CI on every pull request and push to `main` (below) |

@@ -67,7 +67,25 @@ From then on gitleaks checks every commit on your PC before it is made.
       macOS or Linux change both commands to `python3`, otherwise the hooks fail to start
       and don't block anything. (That includes the rule that keeps `doc-keeper` to Markdown docs.)
 
-## 6. Docs: doc-keeper and `/docs-update`
+## 6. Agents can't read `.env` files
+
+`.claude/settings.json` has `permissions.deny` rules: `Read(.env)`, `Read(.env.*)` and,
+after them, `Read(!.env.example)`. Agents can't open `.env` or `.env.<anything>` in any
+folder of the project; `.env.example` (fake values only) stays readable. Read rules also
+block writing those files, and cover searching (Grep, Glob) on a best-effort basis.
+
+This is a strong guardrail, not a wall. The Bash hook only blocks shell commands that name
+`.env` directly; a shell command can still find a way to read it, and the hook does not watch
+the separate PowerShell tool. The real protection is keeping real secrets out of the repo folder.
+
+- [ ] Nothing to switch on: deny rules work as soon as Claude Code starts in the repo folder.
+- [ ] Keep `Read(!.env.example)` **after** the two other rules and in the same file. Claude Code
+      only carves an exception out of deny rules listed before it. An `allow` rule can't make
+      an exception to a deny rule, so don't add one.
+- [ ] To check it: ask Claude to read `.env`. It should reply that the file is denied by your
+      permission settings, even if the file doesn't exist.
+
+## 7. Docs: doc-keeper and `/docs-update`
 
 Nothing to switch on: it works once Claude Code is started in the repo folder and you have
 said yes when it asks whether to trust the folder.
